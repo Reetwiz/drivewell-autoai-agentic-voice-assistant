@@ -40,7 +40,12 @@ merely a convincing spoken confirmation.
 | Guardrails | Bedrock Guardrails plus prompt/code | Denied topics, content controls and deterministic safety gates |
 | Escalation | Connect Cases and two queues | Create Case before transfer; retain reason and summary |
 
-### 2.3 Cloud infrastructure and IAM view
+### 2.3 Cloud infrastructure diagram
+
+![AWS architecture: region, VPC, IAM, voice, reasoning, tools, RAG and observability](assets/architecture-aws.png)
+
+<details>
+<summary>Detailed resource-level view (expand; scroll or pinch to zoom)</summary>
 
 ```mermaid
 flowchart TB
@@ -77,6 +82,8 @@ flowchart TB
   end
   Runtime --> Model["Bedrock global Haiku inference profile"]
 ```
+
+</details>
 
 Resources are provisioned in Singapore. The explicitly selected **global** Bedrock inference profile can route
 model inference outside Singapore; this is not a single-region data-residency guarantee. Connect/Lex/Cases
