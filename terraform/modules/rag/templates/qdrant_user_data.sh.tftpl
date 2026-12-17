@@ -1,0 +1,42 @@
+#!/bin/bash
+# Qdrant bootstrap for Amazon Linux 2023 (rendered by Terraform). Runs once at first boot.
+set -euo pipefail
+exec > >(tee -a /var/log/qdrant-bootstrap.log) 2>&1
+
+# 1 GB swap: the t3.micro has only 1 GiB of RAM.
+if [ ! -f /swapfile ]; then
+  dd if=/dev/zero of=/swapfile bs=1M count=1024
+  chmod 600 /swapfile
+  mkswap /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+swapon -a || true
+
+for i in $(seq 1 10); do dnf install -y docker && break || sleep 10; done
+systemctl enable --now docker
+
+API_KEY=""
+for i in $(seq 1 30); do
+  API_KEY="$(aws ssm get-parameter --region ${region} --name '${api_key_param}' --with-decryption \
+             --query Parameter.Value --output text 2>/dev/null)" && [ -n "$API_KEY" ] && break
+  sleep 10
+done
+[ -n "$API_KEY" ] || { echo "could not read the Qdrant API key from SSM"; exit 1; }
+
+mkdir -p /var/lib/qdrant
+for i in $(seq 1 10); do docker pull qdrant/qdrant:${qdrant_version} && break || sleep 15; done
+
+docker rm -f qdrant 2>/dev/null || true
+docker run -d --name qdrant --restart unless-stopped \
+  -p 6333:6333 \
+  -v /var/lib/qdrant:/qdrant/storage \
+  -e QDRANT__SERVICE__API_KEY="$API_KEY" \
+  -e QDRANT__TELEMETRY_DISABLED=true \
+  --memory 700m \
+  qdrant/qdrant:${qdrant_version}
+
+for i in $(seq 1 30); do
+  curl -sf -H "api-key: $API_KEY" http://localhost:6333/collections && { echo "QDRANT READY"; exit 0; }
+  sleep 5
+done
+echo "Qdrant did not become healthy"; exit 1

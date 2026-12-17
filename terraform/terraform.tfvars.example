@@ -1,0 +1,15 @@
+# Copy to terraform.tfvars and edit. terraform.tfvars is git-ignored.
+# notification_email = "you@example.com" # Optional; otherwise monitor the consoles.
+
+# Optional overrides (defaults shown)
+# region                 = "ap-southeast-1"
+# owner                  = "reetwiz"            # names become reetwiz-DriveWell-*
+# connect_instance_alias = "reetwiz-drivewell"  # must be globally unique; try reetwiz-drivewell-2026 if taken
+# connect_admin_username = "reetwiz-admin"
+# claim_phone_number        = true   # US DID for test calls dialled from the CCP; false = chat-only testing
+# phone_number_country_code = "US"   # SG numbers need company documents
+# phone_number_type         = "DID"
+# demo_caller_phone      = "+6591234567"        # seeded customer used for CCP self-dial test calls
+# create_budget          = true
+# budget_limit_usd       = 30
+# existing_cases_domain_id = null # Set only to an explicitly authorized shared domain when quota is full; the domain is not managed or destroyed.

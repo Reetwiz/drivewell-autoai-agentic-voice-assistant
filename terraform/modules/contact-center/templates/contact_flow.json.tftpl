@@ -1,0 +1,345 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "set-logging",
+  "Metadata": {
+    "entryPointPosition": {"x": 20, "y": 20},
+    "ActionMetadata": {
+      "set-logging": {"position": {"x": 160, "y": 20}},
+      "set-voice": {"position": {"x": 400, "y": 20}},
+      "check-hours": {"position": {"x": 640, "y": 20}},
+      "set-open": {"position": {"x": 880, "y": 20}},
+      "set-closed": {"position": {"x": 880, "y": 220}},
+      "session-init": {"position": {"x": 1120, "y": 20}},
+      "save-customer": {"position": {"x": 1360, "y": 20}},
+      "set-fallback-greeting": {"position": {"x": 1360, "y": 220}},
+      "autoai-lex": {"position": {"x": 1600, "y": 20}},
+      "route-on-tool": {"position": {"x": 1840, "y": 20}},
+      "set-lex-error": {"position": {"x": 1840, "y": 320}},
+      "case-standard": {"position": {"x": 2080, "y": 220}},
+      "save-case-std": {"position": {"x": 2320, "y": 220}},
+      "check-advisor-hours": {"position": {"x": 2560, "y": 220}},
+      "set-general-queue": {"position": {"x": 2800, "y": 220}},
+      "transfer-general": {"position": {"x": 3040, "y": 220}},
+      "msg-closed-callback": {"position": {"x": 2800, "y": 420}},
+      "msg-queue-busy": {"position": {"x": 3280, "y": 420}},
+      "case-emergency": {"position": {"x": 2080, "y": -200}},
+      "save-case-emg": {"position": {"x": 2320, "y": -200}},
+      "set-emergency-queue": {"position": {"x": 2560, "y": -200}},
+      "transfer-emergency": {"position": {"x": 2800, "y": -200}},
+      "msg-emergency-fallback": {"position": {"x": 3040, "y": -200}},
+      "msg-goodbye": {"position": {"x": 2080, "y": 20}},
+      "disconnect": {"position": {"x": 3520, "y": 20}}
+    }
+  },
+  "Actions": [
+    {
+      "Identifier": "set-logging",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Parameters": {"FlowLoggingBehavior": "Enabled"},
+      "Transitions": {"NextAction": "set-voice"}
+    },
+    {
+      "Identifier": "set-voice",
+      "Type": "UpdateContactTextToSpeechVoice",
+      "Parameters": {"TextToSpeechVoice": "${voice}", "TextToSpeechEngine": "Neural", "TextToSpeechStyle": "None"},
+      "Transitions": {
+        "NextAction": "check-hours",
+        "Errors": [{"NextAction": "check-hours", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "check-hours",
+      "Type": "CheckHoursOfOperation",
+      "Parameters": {"HoursOfOperationId": "${business_hours_arn}"},
+      "Transitions": {
+        "NextAction": "set-open",
+        "Conditions": [
+          {"NextAction": "set-open", "Condition": {"Operator": "Equals", "Operands": ["True"]}},
+          {"NextAction": "set-closed", "Condition": {"Operator": "Equals", "Operands": ["False"]}}
+        ],
+        "Errors": [{"NextAction": "set-open", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "set-open",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {"Attributes": {"after_hours": "false"}, "TargetContact": "Current"},
+      "Transitions": {
+        "NextAction": "session-init",
+        "Errors": [{"NextAction": "session-init", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "set-closed",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {"Attributes": {"after_hours": "true"}, "TargetContact": "Current"},
+      "Transitions": {
+        "NextAction": "session-init",
+        "Errors": [{"NextAction": "session-init", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "session-init",
+      "Type": "InvokeLambdaFunction",
+      "Parameters": {
+        "LambdaFunctionARN": "${session_init_arn}",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {"after_hours": "$.Attributes.after_hours"},
+        "ResponseValidation": {"ResponseType": "STRING_MAP"}
+      },
+      "Transitions": {
+        "NextAction": "save-customer",
+        "Errors": [{"NextAction": "set-fallback-greeting", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "save-customer",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "customer_name": "$.External.customer_name",
+          "customer_phone": "$.External.customer_phone",
+          "customer_id": "$.External.customer_id",
+          "caller_known": "$.External.caller_known",
+          "demo_caller": "$.External.demo_caller",
+          "greeting": "$.External.greeting",
+          "greeting_source": "$.External.greeting_source"
+        },
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "autoai-lex",
+        "Errors": [{"NextAction": "set-fallback-greeting", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "set-fallback-greeting",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "greeting": "Thank you for calling DriveWell Auto. This is AUTOAI, your virtual service assistant. How can I help you today?",
+          "greeting_source": "flow_fallback"
+        },
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "autoai-lex",
+        "Errors": [{"NextAction": "autoai-lex", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "autoai-lex",
+      "Type": "ConnectParticipantWithLexBot",
+      "Parameters": {
+        "Text": "$.Attributes.greeting",
+        "LexV2Bot": {"AliasArn": "${lex_alias_arn}"},
+        "LexSessionAttributes": {
+          "contact_id": "$.ContactId",
+          "customer_name": "$.Attributes.customer_name",
+          "customer_phone": "$.Attributes.customer_phone",
+          "customer_id": "$.Attributes.customer_id",
+          "after_hours": "$.Attributes.after_hours"
+        }
+      },
+      "Transitions": {
+        "NextAction": "route-on-tool",
+        "Errors": [
+          {"NextAction": "route-on-tool", "ErrorType": "NoMatchingCondition"},
+          {"NextAction": "set-lex-error", "ErrorType": "NoMatchingError"}
+        ]
+      }
+    },
+    {
+      "Identifier": "route-on-tool",
+      "Type": "Compare",
+      "Parameters": {"ComparisonValue": "$.Lex.SessionAttributes.Tool"},
+      "Transitions": {
+        "NextAction": "msg-goodbye",
+        "Conditions": [
+          {"NextAction": "case-emergency", "Condition": {"Operator": "Equals", "Operands": ["EscalateEmergency"]}},
+          {"NextAction": "case-standard", "Condition": {"Operator": "Equals", "Operands": ["Escalate"]}},
+          {"NextAction": "disconnect", "Condition": {"Operator": "Equals", "Operands": ["Complete"]}}
+        ],
+        "Errors": [{"NextAction": "msg-goodbye", "ErrorType": "NoMatchingCondition"}]
+      }
+    },
+    {
+      "Identifier": "set-lex-error",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {"escalation_reason": "AUTOAI system error (Lex block failed)", "intent": "unknown", "summary": "The virtual assistant failed; caller transferred to an advisor."},
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "case-standard",
+        "Errors": [{"NextAction": "case-standard", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "case-standard",
+      "Type": "InvokeLambdaFunction",
+      "Parameters": {
+        "LambdaFunctionARN": "${create_case_arn}",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "customer_name": "$.Attributes.customer_name",
+          "customer_phone": "$.Attributes.customer_phone",
+          "intent": "$.Lex.SessionAttributes.intent",
+          "escalation_reason": "$.Lex.SessionAttributes.escalation_reason",
+          "summary": "$.Lex.SessionAttributes.summary",
+          "escalation_type": "STANDARD"
+        },
+        "ResponseValidation": {"ResponseType": "STRING_MAP"}
+      },
+      "Transitions": {
+        "NextAction": "save-case-std",
+        "Errors": [{"NextAction": "check-advisor-hours", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "save-case-std",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {"case_id": "$.External.case_id", "case_status": "$.External.case_status"},
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "check-advisor-hours",
+        "Errors": [{"NextAction": "check-advisor-hours", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "check-advisor-hours",
+      "Type": "CheckHoursOfOperation",
+      "Parameters": {"HoursOfOperationId": "${business_hours_arn}"},
+      "Transitions": {
+        "NextAction": "set-general-queue",
+        "Conditions": [
+          {"NextAction": "set-general-queue", "Condition": {"Operator": "Equals", "Operands": ["True"]}},
+          {"NextAction": "msg-closed-callback", "Condition": {"Operator": "Equals", "Operands": ["False"]}}
+        ],
+        "Errors": [{"NextAction": "set-general-queue", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "set-general-queue",
+      "Type": "UpdateContactTargetQueue",
+      "Parameters": {"QueueId": "${general_queue_arn}"},
+      "Transitions": {
+        "NextAction": "transfer-general",
+        "Errors": [{"NextAction": "msg-queue-busy", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "transfer-general",
+      "Type": "TransferContactToQueue",
+      "Parameters": {},
+      "Transitions": {
+        "NextAction": "disconnect",
+        "Errors": [
+          {"NextAction": "msg-queue-busy", "ErrorType": "QueueAtCapacity"},
+          {"NextAction": "msg-queue-busy", "ErrorType": "NoMatchingError"}
+        ]
+      }
+    },
+    {
+      "Identifier": "msg-closed-callback",
+      "Type": "MessageParticipant",
+      "Parameters": {"Text": "Our service advisors are available Monday to Friday from 7:30 AM to 6 PM and Saturday from 8 AM to 4 PM. I've created a case with your details, and an advisor will call you back on the next business day. Thank you for calling DriveWell Auto. Goodbye."},
+      "Transitions": {
+        "NextAction": "disconnect",
+        "Errors": [{"NextAction": "disconnect", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "msg-queue-busy",
+      "Type": "MessageParticipant",
+      "Parameters": {"Text": "All our service advisors are busy right now. I've created a case with your details, and an advisor will call you back shortly. Thank you for calling DriveWell Auto. Goodbye."},
+      "Transitions": {
+        "NextAction": "disconnect",
+        "Errors": [{"NextAction": "disconnect", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "case-emergency",
+      "Type": "InvokeLambdaFunction",
+      "Parameters": {
+        "LambdaFunctionARN": "${create_case_arn}",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "customer_name": "$.Attributes.customer_name",
+          "customer_phone": "$.Attributes.customer_phone",
+          "intent": "EmergencyEscalation",
+          "escalation_reason": "$.Lex.SessionAttributes.escalation_reason",
+          "summary": "$.Lex.SessionAttributes.summary",
+          "escalation_type": "EMERGENCY"
+        },
+        "ResponseValidation": {"ResponseType": "STRING_MAP"}
+      },
+      "Transitions": {
+        "NextAction": "save-case-emg",
+        "Errors": [{"NextAction": "set-emergency-queue", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "save-case-emg",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {"case_id": "$.External.case_id", "case_status": "$.External.case_status"},
+        "TargetContact": "Current"
+      },
+      "Transitions": {
+        "NextAction": "set-emergency-queue",
+        "Errors": [{"NextAction": "set-emergency-queue", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "set-emergency-queue",
+      "Type": "UpdateContactTargetQueue",
+      "Parameters": {"QueueId": "${emergency_queue_arn}"},
+      "Transitions": {
+        "NextAction": "transfer-emergency",
+        "Errors": [{"NextAction": "msg-emergency-fallback", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "transfer-emergency",
+      "Type": "TransferContactToQueue",
+      "Parameters": {},
+      "Transitions": {
+        "NextAction": "disconnect",
+        "Errors": [
+          {"NextAction": "msg-emergency-fallback", "ErrorType": "QueueAtCapacity"},
+          {"NextAction": "msg-emergency-fallback", "ErrorType": "NoMatchingError"}
+        ]
+      }
+    },
+    {
+      "Identifier": "msg-emergency-fallback",
+      "Type": "MessageParticipant",
+      "Parameters": {"Text": "I could not reach our emergency team right now. If anyone is hurt or in danger, hang up and call 995 for an ambulance or 999 for the police. Otherwise move to a safe place, switch on your hazard lights, and our team will call you back as soon as possible. Goodbye."},
+      "Transitions": {
+        "NextAction": "disconnect",
+        "Errors": [{"NextAction": "disconnect", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "msg-goodbye",
+      "Type": "MessageParticipant",
+      "Parameters": {"Text": "Thank you for calling DriveWell Auto. Goodbye."},
+      "Transitions": {
+        "NextAction": "disconnect",
+        "Errors": [{"NextAction": "disconnect", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "disconnect",
+      "Type": "DisconnectParticipant",
+      "Parameters": {},
+      "Transitions": {}
+    }
+  ]
+}

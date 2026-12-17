@@ -1,0 +1,13 @@
+# expected_doc_id | paraphrased query (none of these reuse the document's own wording)
+warranty_terms_and_coverage | Would my extended warranty pay for new brake pads?
+warranty_terms_and_coverage | does the guarantee pay for worn out brake pads
+warranty_terms_and_coverage | If something you fixed breaks again, how long am I protected for?
+warranty_terms_and_coverage | what keeps my warranty valid if I service elsewhere
+recommended_maintenance_schedule | How often am I supposed to rotate my tyres?
+recommended_maintenance_schedule | how often should I change engine oil
+vehicle_safety_emergency_procedures | what should I do if smoke comes from my car
+recall_check_process | how do I find out if my car was called back by the maker
+drivewell_general_info | are you open on sunday
+drivewell_general_info | where is your workshop and can I wait there
+service_menu_and_pricing | price of replacing a car battery
+service_menu_and_pricing | what does a major service cost

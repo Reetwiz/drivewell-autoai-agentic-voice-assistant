@@ -1,0 +1,248 @@
+{
+  "_comment": "Plain-JSON demo data. infra/dynamodb.tf converts it to DynamoDB items; the attributes listed in local.seed_numeric_attrs become N. Demo caller for browser test calls: +6591234567 (Reetwiz Amatya).",
+  "customers": [
+    {
+      "phone": "+6591234567",
+      "customer_id": "C-1001",
+      "name": "Reetwiz Amatya",
+      "email": "reetwiz@example.com"
+    },
+    {
+      "phone": "+6598765432",
+      "customer_id": "C-1002",
+      "name": "Priya Nair",
+      "email": "priya@example.com"
+    },
+    {
+      "phone": "+6581112222",
+      "customer_id": "C-1003",
+      "name": "Daniel Tan",
+      "email": "daniel@example.com"
+    }
+  ],
+  "vehicles": [
+    {
+      "plate": "SKA1234B",
+      "owner_phone": "+6591234567",
+      "make": "Toyota",
+      "model": "Corolla Altis",
+      "year": 2022,
+      "fuel_type": "Petrol",
+      "vin": "JTDBR32E720123456",
+      "mileage_km": 48200,
+      "warranty_type": "DriveWell Standard 5 year / 100,000 km",
+      "warranty_start": "2022-03-15",
+      "warranty_end": "2027-03-14",
+      "warranty_km_limit": 100000,
+      "recalls_completed": ""
+    },
+    {
+      "plate": "SGX4821K",
+      "owner_phone": "+6598765432",
+      "make": "Honda",
+      "model": "Civic",
+      "year": 2019,
+      "fuel_type": "Petrol",
+      "vin": "2HGFC2F59KH512345",
+      "mileage_km": 91500,
+      "warranty_type": "DriveWell Standard 5 year / 100,000 km",
+      "warranty_start": "2019-07-01",
+      "warranty_end": "2024-06-30",
+      "warranty_km_limit": 100000,
+      "recalls_completed": ""
+    },
+    {
+      "plate": "SLB7733C",
+      "owner_phone": "+6581112222",
+      "make": "Hyundai",
+      "model": "Ioniq 5",
+      "year": 2023,
+      "fuel_type": "EV",
+      "vin": "KM8KRDAF5PU123456",
+      "mileage_km": 22800,
+      "warranty_type": "DriveWell EV 8 year / 160,000 km battery, 5 year vehicle",
+      "warranty_start": "2023-05-20",
+      "warranty_end": "2028-05-19",
+      "warranty_km_limit": 100000,
+      "recalls_completed": "R-HYU-2023-04"
+    },
+    {
+      "plate": "SMB5150E",
+      "owner_phone": "+6598765432",
+      "make": "Mazda",
+      "model": "CX-5",
+      "year": 2020,
+      "fuel_type": "Petrol",
+      "vin": "JM3KFBDM5L0123456",
+      "mileage_km": 67350,
+      "warranty_type": "DriveWell Standard 5 year / 100,000 km",
+      "warranty_start": "2020-09-01",
+      "warranty_end": "2025-08-31",
+      "warranty_km_limit": 100000,
+      "recalls_completed": ""
+    }
+  ],
+  "services": [
+    {
+      "service_code": "OIL_CHANGE",
+      "name": "Oil and filter change",
+      "price_sgd": 89,
+      "duration_minutes": 45,
+      "includes": "Up to 5 litres synthetic-blend oil, new oil filter, 10-point check",
+      "keywords": "oil filter lube"
+    },
+    {
+      "service_code": "MINOR_SERVICE",
+      "name": "Minor service",
+      "price_sgd": 189,
+      "duration_minutes": 90,
+      "includes": "Oil and filter, 30-point inspection, fluid top-up, tyre pressure and battery test",
+      "keywords": "minor basic interim small routine"
+    },
+    {
+      "service_code": "MAJOR_SERVICE",
+      "name": "Major service",
+      "price_sgd": 449,
+      "duration_minutes": 240,
+      "includes": "Minor service plus air and cabin filters, spark plugs, brake fluid flush, full road test",
+      "keywords": "major full big annual logbook"
+    },
+    {
+      "service_code": "BRAKE_INSPECTION",
+      "name": "Brake inspection",
+      "price_sgd": 49,
+      "duration_minutes": 30,
+      "includes": "Pad and rotor measurement, brake fluid test, road test",
+      "keywords": "brake brakes check squeal squeak noise inspection"
+    },
+    {
+      "service_code": "BRAKE_PADS",
+      "name": "Brake pad replacement per axle",
+      "price_sgd": 220,
+      "duration_minutes": 90,
+      "includes": "Genuine-equivalent pads for one axle, rotor check, brake bedding",
+      "keywords": "brake brakes pads pad replacement"
+    },
+    {
+      "service_code": "TYRE_ROTATION",
+      "name": "Tyre rotation and balance",
+      "price_sgd": 60,
+      "duration_minutes": 45,
+      "includes": "Rotate four tyres, balance, pressure set",
+      "keywords": "tyre tire rotation balance wheels"
+    },
+    {
+      "service_code": "WHEEL_ALIGNMENT",
+      "name": "Wheel alignment",
+      "price_sgd": 90,
+      "duration_minutes": 60,
+      "includes": "Four-wheel computerised alignment with printout",
+      "keywords": "alignment pulling steering wheel crooked"
+    },
+    {
+      "service_code": "BATTERY_REPLACEMENT",
+      "name": "Battery test and replacement",
+      "price_sgd": 180,
+      "duration_minutes": 30,
+      "includes": "Battery and charging test, standard 12V battery supplied and fitted",
+      "keywords": "battery flat start starting 12v"
+    },
+    {
+      "service_code": "AC_SERVICE",
+      "name": "Air-conditioning service",
+      "price_sgd": 129,
+      "duration_minutes": 60,
+      "includes": "Refrigerant recovery and recharge, leak test, cabin filter check",
+      "keywords": "aircon air conditioning ac cooling"
+    },
+    {
+      "service_code": "DIAGNOSTIC",
+      "name": "Engine diagnostic scan",
+      "price_sgd": 75,
+      "duration_minutes": 60,
+      "includes": "Computer scan, fault code report, technician assessment",
+      "keywords": "diagnostic check engine light warning light scan fault"
+    },
+    {
+      "service_code": "EV_SERVICE",
+      "name": "EV health check and service",
+      "price_sgd": 159,
+      "duration_minutes": 90,
+      "includes": "High-voltage battery health report, coolant, brakes, cabin filter, software check",
+      "keywords": "ev electric hybrid battery health"
+    },
+    {
+      "service_code": "RECALL_REPAIR",
+      "name": "Manufacturer recall repair",
+      "price_sgd": 0,
+      "duration_minutes": 120,
+      "includes": "Free manufacturer safety recall campaign work, completion report",
+      "keywords": "recall campaign safety fix manufacturer"
+    }
+  ],
+  "recalls": [
+    {
+      "recall_id": "R-TOY-2022-01",
+      "make": "Toyota",
+      "model": "Corolla Altis",
+      "year_from": 2020,
+      "year_to": 2022,
+      "issue": "Low-pressure fuel pump may fail, which can cause the engine to stall",
+      "remedy": "Free fuel pump replacement, about 2 hours"
+    },
+    {
+      "recall_id": "R-HYU-2023-04",
+      "make": "Hyundai",
+      "model": "Ioniq 5",
+      "year_from": 2022,
+      "year_to": 2023,
+      "issue": "Integrated charging control unit may stop charging the 12V battery",
+      "remedy": "Free software update and ICCU inspection, about 1 hour"
+    },
+    {
+      "recall_id": "R-MAZ-2018-02",
+      "make": "Mazda",
+      "model": "CX-5",
+      "year_from": 2017,
+      "year_to": 2018,
+      "issue": "Wiper motor may fail",
+      "remedy": "Free wiper motor replacement"
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": "J-5001",
+      "plate": "SKA1234B",
+      "status": "IN_PROGRESS",
+      "stage": "Waiting for parts",
+      "description": "Minor service and front brake pad replacement; cabin filter on back-order",
+      "estimated_ready": "Next business day by 5:00 PM",
+      "advisor": "Marcus Lim",
+      "updated_at": "2026-11-27T09:15:00+08:00"
+    },
+    {
+      "job_id": "J-5002",
+      "plate": "SMB5150E",
+      "status": "READY_FOR_PICKUP",
+      "stage": "Completed and quality checked",
+      "description": "Major service and wheel alignment",
+      "estimated_ready": "Ready now - collect before 6:00 PM",
+      "advisor": "Aisha Rahman",
+      "updated_at": "2026-11-27T11:40:00+08:00"
+    }
+  ],
+  "appointments": [
+    {
+      "appointment_id": "DW-A1001",
+      "plate": "SGX4821K",
+      "slot": "2026-12-18T09:00",
+      "service_code": "OIL_CHANGE",
+      "service_name": "Oil and filter change",
+      "status": "BOOKED",
+      "customer_phone": "+6598765432",
+      "notes": "Seeded booking for the cancellation scenario",
+      "created_at": "2026-11-27T00:00:00+00:00",
+      "contact_id": "seed"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+# credentials - never commit
+/local/
+keys
+*.pem
+.env
+.env.*
+!.env.example
+.venv/
+
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+terraform.tfvars
+*.auto.tfvars
+*.tfvars.json
+.terraform.tfstate.lock.info
+crash.log
+terraform/.build/
+
+# build artefacts
+agent/build/
+__pycache__/
+*.pyc
+.pytest_cache/
+eval/results/
+
+# screenshots for the submission (may show account details)
+evidence/
+docs/screenshots/
+mega-submission/screenshots/
+mega-submission/recordings/
